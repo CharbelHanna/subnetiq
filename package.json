@@ -1,0 +1,20 @@
+{
+  "name": "subnetiq",
+  "version": "0.1.0",
+  "description": "Multi-cloud IPv4 subnet calculator and designer for Azure, AWS and Google Cloud",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "build": "node tools/build.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.1",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

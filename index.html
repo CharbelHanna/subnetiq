@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SubnetIQ — Multi-Cloud Subnet Planner</title>
+    <meta
+      name="description"
+      content="Interactive IPv4 subnet calculator and designer for Azure, AWS, Google Cloud and traditional networks."
+    />
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">/</span>
+        <div>
+          <h1>SubnetIQ</h1>
+          <p class="tagline">Multi-cloud IPv4 subnet calculator and designer</p>
+        </div>
+      </div>
+      <button id="theme-toggle" class="ghost-button" type="button" aria-live="polite">
+        Theme: auto
+      </button>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading" class="visually-hidden">CIDR input</h2>
+        <form id="cidr-form" autocomplete="off" novalidate>
+          <div class="field">
+            <label for="cidr-input">CIDR range</label>
+            <input
+              id="cidr-input"
+              name="cidr"
+              type="text"
+              inputmode="text"
+              spellcheck="false"
+              placeholder="10.0.0.0/24"
+              aria-describedby="cidr-help"
+              aria-invalid="false"
+            />
+            <p id="cidr-help" class="help">
+              Enter an IPv4 address with a prefix length. A bare address is treated as /32.
+            </p>
+          </div>
+        </form>
+
+        <div class="examples" role="group" aria-label="Example ranges">
+          <span class="examples-label">Try:</span>
+          <button class="chip" type="button" data-example="10.0.0.0/16">10.0.0.0/16</button>
+          <button class="chip" type="button" data-example="10.0.0.0/24">10.0.0.0/24</button>
+          <button class="chip" type="button" data-example="192.168.1.0/26">192.168.1.0/26</button>
+          <button class="chip" type="button" data-example="172.16.0.0/28">172.16.0.0/28</button>
+          <button class="chip" type="button" data-example="10.1.2.3/29">10.1.2.3/29</button>
+        </div>
+
+        <p id="error-banner" class="banner banner-error" role="alert" hidden></p>
+        <p id="normalize-banner" class="banner banner-info" hidden></p>
+      </section>
+
+      <section id="results" hidden>
+        <section class="panel" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Network summary</h2>
+          <dl id="summary-grid" class="summary-grid"></dl>
+        </section>
+
+        <section class="panel" aria-labelledby="comparison-heading">
+          <h2 id="comparison-heading">Provider comparison</h2>
+          <p class="help">
+            Usable hosts equal total addresses minus the addresses the provider reserves in
+            every subnet.
+          </p>
+          <div class="table-scroll">
+            <table id="comparison-table">
+              <caption class="visually-hidden">
+                Usable addresses per provider for the entered range
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Provider</th>
+                  <th scope="col" class="numeric">Total</th>
+                  <th scope="col" class="numeric">Reserved</th>
+                  <th scope="col" class="numeric">Usable</th>
+                  <th scope="col">First usable</th>
+                  <th scope="col">Last usable</th>
+                  <th scope="col">Supported</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="detail-heading">
+          <h2 id="detail-heading">Reserved addresses and provider rules</h2>
+          <div id="provider-cards" class="card-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Phase 1 — calculator and multi-cloud comparison. Runs entirely in your browser; no
+        data leaves this page.
+      </p>
+      <p id="verification-footnote" class="help"></p>
+    </footer>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

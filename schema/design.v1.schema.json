@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/charbel-hanna/subnetiq/schema/design.v1.schema.json",
+  "title": "SubnetIQ design document, schema version 1",
+  "description": "Frozen in Phase 0. Export, import, LocalStorage, permalinks and the IaC generators all read this shape. Additive optional fields only; anything else requires a migration in src/design-model.js.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "provider", "root"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "provider": {
+      "type": "string",
+      "enum": ["traditional", "azure", "aws", "gcp"],
+      "description": "A provider id from src/cloud-rules.js"
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "meta": {
+      "type": "object",
+      "description": "Free-form application metadata. Never read by the calculation engine.",
+      "additionalProperties": true
+    },
+    "root": { "$ref": "#/$defs/node" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "name", "cidr", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "cidr": {
+          "type": "string",
+          "pattern": "^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(3[0-2]|[12]?[0-9])$",
+          "description": "Always normalized to the network boundary."
+        },
+        "role": {
+          "type": ["string", "null"],
+          "description": "Cloud service rule id (populated from Phase 4 onwards), e.g. 'azure.bastion'."
+        },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" },
+          "description": "Empty for a leaf. A split node has two or more children, each contained by the parent and non-overlapping with its siblings."
+        }
+      }
+    }
+  }
+}
