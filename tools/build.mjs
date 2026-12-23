@@ -20,12 +20,16 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/**
- * Concatenation order: dependencies first. Only modules the page actually loads.
- * design-model.js is intentionally absent — it is a Phase 0 schema freeze that
- * the Phase 1 UI does not import yet. Add it here when the designer lands.
- */
-const MODULE_ORDER = ['src/cidr-engine.js', 'src/cloud-rules.js', 'src/app.js'];
+/** Concatenation order: dependencies first. Only modules the page actually loads. */
+const MODULE_ORDER = [
+  'src/cidr-engine.js',
+  'src/cloud-rules.js',
+  'src/design-model.js',
+  'src/subnet-engine.js',
+  'src/history.js',
+  'src/visualization.js',
+  'src/app.js',
+];
 
 const ENTRY_HTML = 'index.html';
 const STYLESHEET = 'src/styles.css';

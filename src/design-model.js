@@ -61,7 +61,9 @@ export function createDesign({ name = 'Untitled design', provider = 'azure', cid
     provider,
     createdAt: now,
     updatedAt: now,
-    root: createNode({ name, cidr }),
+    // The root node is the whole range; its identity is its CIDR, so it is left
+    // unnamed. Naming it after the design would make every child "My design-1".
+    root: createNode({ name: '', cidr }),
     meta: {},
   };
 }
