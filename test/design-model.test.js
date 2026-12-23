@@ -143,7 +143,8 @@ suite('walk', () => {
     const seen = [];
     walk(design.root, (node, depth) => seen.push([node.name, depth]));
     expect(seen).toEqual([
-      ['Test', 0],
+      ['', 0], // the root is the whole range; it carries no name of its own
+
       ['App', 1],
       ['App-A', 2],
       ['App-B', 2],

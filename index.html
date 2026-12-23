@@ -24,85 +24,188 @@
       </button>
     </header>
 
+    <nav class="tabs" aria-label="Views">
+      <button id="tab-calculator" class="tab" type="button" role="tab" aria-selected="true" aria-controls="view-calculator">
+        Calculator
+      </button>
+      <button id="tab-designer" class="tab" type="button" role="tab" aria-selected="false" aria-controls="view-designer">
+        Designer
+      </button>
+    </nav>
+
     <main>
-      <section class="panel" aria-labelledby="input-heading">
-        <h2 id="input-heading" class="visually-hidden">CIDR input</h2>
-        <form id="cidr-form" autocomplete="off" novalidate>
-          <div class="field">
-            <label for="cidr-input">CIDR range</label>
-            <input
-              id="cidr-input"
-              name="cidr"
-              type="text"
-              inputmode="text"
-              spellcheck="false"
-              placeholder="10.0.0.0/24"
-              aria-describedby="cidr-help"
-              aria-invalid="false"
-            />
-            <p id="cidr-help" class="help">
-              Enter an IPv4 address with a prefix length. A bare address is treated as /32.
-            </p>
+      <!-- ================= Calculator ================= -->
+      <div id="view-calculator" role="tabpanel" aria-labelledby="tab-calculator">
+        <section class="panel" aria-labelledby="input-heading">
+          <h2 id="input-heading" class="visually-hidden">CIDR input</h2>
+          <form id="cidr-form" autocomplete="off" novalidate>
+            <div class="field">
+              <label for="cidr-input">CIDR range</label>
+              <input
+                id="cidr-input"
+                name="cidr"
+                type="text"
+                inputmode="text"
+                spellcheck="false"
+                placeholder="10.0.0.0/24"
+                aria-describedby="cidr-help"
+                aria-invalid="false"
+              />
+              <p id="cidr-help" class="help">
+                Enter an IPv4 address with a prefix length. A bare address is treated as /32.
+              </p>
+            </div>
+          </form>
+
+          <div class="examples" role="group" aria-label="Example ranges">
+            <span class="examples-label">Try:</span>
+            <button class="chip" type="button" data-example="10.0.0.0/16">10.0.0.0/16</button>
+            <button class="chip" type="button" data-example="10.0.0.0/24">10.0.0.0/24</button>
+            <button class="chip" type="button" data-example="192.168.1.0/26">192.168.1.0/26</button>
+            <button class="chip" type="button" data-example="172.16.0.0/28">172.16.0.0/28</button>
+            <button class="chip" type="button" data-example="10.1.2.3/29">10.1.2.3/29</button>
           </div>
-        </form>
 
-        <div class="examples" role="group" aria-label="Example ranges">
-          <span class="examples-label">Try:</span>
-          <button class="chip" type="button" data-example="10.0.0.0/16">10.0.0.0/16</button>
-          <button class="chip" type="button" data-example="10.0.0.0/24">10.0.0.0/24</button>
-          <button class="chip" type="button" data-example="192.168.1.0/26">192.168.1.0/26</button>
-          <button class="chip" type="button" data-example="172.16.0.0/28">172.16.0.0/28</button>
-          <button class="chip" type="button" data-example="10.1.2.3/29">10.1.2.3/29</button>
-        </div>
+          <p id="error-banner" class="banner banner-error" role="alert" hidden></p>
+          <p id="normalize-banner" class="banner banner-info" hidden></p>
 
-        <p id="error-banner" class="banner banner-error" role="alert" hidden></p>
-        <p id="normalize-banner" class="banner banner-info" hidden></p>
-      </section>
-
-      <section id="results" hidden>
-        <section class="panel" aria-labelledby="summary-heading">
-          <h2 id="summary-heading">Network summary</h2>
-          <dl id="summary-grid" class="summary-grid"></dl>
+          <p class="panel-actions">
+            <button id="send-to-designer" class="ghost-button" type="button">
+              Design this range →
+            </button>
+          </p>
         </section>
 
-        <section class="panel" aria-labelledby="comparison-heading">
-          <h2 id="comparison-heading">Provider comparison</h2>
+        <section id="results" hidden>
+          <section class="panel" aria-labelledby="summary-heading">
+            <h2 id="summary-heading">Network summary</h2>
+            <dl id="summary-grid" class="summary-grid"></dl>
+          </section>
+
+          <section class="panel" aria-labelledby="comparison-heading">
+            <h2 id="comparison-heading">Provider comparison</h2>
+            <p class="help">
+              Usable hosts equal total addresses minus the addresses the provider reserves in
+              every subnet.
+            </p>
+            <div class="table-scroll">
+              <table id="comparison-table">
+                <caption class="visually-hidden">
+                  Usable addresses per provider for the entered range
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Provider</th>
+                    <th scope="col" class="numeric">Total</th>
+                    <th scope="col" class="numeric">Reserved</th>
+                    <th scope="col" class="numeric">Usable</th>
+                    <th scope="col">First usable</th>
+                    <th scope="col">Last usable</th>
+                    <th scope="col">Supported</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="detail-heading">
+            <h2 id="detail-heading">Reserved addresses and provider rules</h2>
+            <div id="provider-cards" class="card-grid"></div>
+          </section>
+        </section>
+      </div>
+
+      <!-- ================= Designer ================= -->
+      <div id="view-designer" role="tabpanel" aria-labelledby="tab-designer" hidden>
+        <section class="panel" aria-labelledby="designer-input-heading">
+          <h2 id="designer-input-heading" class="visually-hidden">Design settings</h2>
+          <div class="designer-controls">
+            <div class="field">
+              <label for="design-cidr">Parent range</label>
+              <input
+                id="design-cidr"
+                type="text"
+                spellcheck="false"
+                placeholder="10.0.0.0/16"
+                aria-invalid="false"
+              />
+            </div>
+            <div class="field">
+              <label for="design-provider">Provider</label>
+              <select id="design-provider"></select>
+            </div>
+            <div class="field">
+              <label for="design-name">Design name</label>
+              <input id="design-name" type="text" spellcheck="false" placeholder="Untitled design" />
+            </div>
+          </div>
+
+          <p id="design-error" class="banner banner-error" role="alert" hidden></p>
+
+          <div class="toolbar">
+            <button id="undo-button" class="ghost-button" type="button" disabled>
+              Undo
+            </button>
+            <button id="redo-button" class="ghost-button" type="button" disabled>
+              Redo
+            </button>
+            <span class="toolbar-separator" aria-hidden="true"></span>
+            <span class="toolbar-label" id="root-split-label">Divide the whole range:</span>
+            <span id="root-split-buttons" class="split-group" role="group" aria-labelledby="root-split-label"></span>
+            <span class="toolbar-separator" aria-hidden="true"></span>
+            <button id="reset-button" class="ghost-button" type="button">Reset</button>
+            <button id="export-button" class="ghost-button" type="button">Export JSON</button>
+          </div>
           <p class="help">
-            Usable hosts equal total addresses minus the addresses the provider reserves in
-            every subnet.
+            Undo and redo also respond to Ctrl+Z and Ctrl+Y (Cmd+Z and Cmd+Shift+Z on a Mac).
           </p>
+        </section>
+
+        <section class="panel" aria-labelledby="totals-heading">
+          <h2 id="totals-heading">Live totals</h2>
+          <dl id="totals-strip" class="totals-strip"></dl>
+          <p id="overhead-note" class="help"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="distribution-heading">
+          <h2 id="distribution-heading">Address space distribution</h2>
+          <p class="help">
+            Segment width is each subnet's share of the parent range. Shade shows subnet size —
+            larger blocks carry more ink.
+          </p>
+          <div id="distribution" class="distribution-wrap"></div>
+          <div id="distribution-legend"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="subnets-heading">
+          <h2 id="subnets-heading">Subnets</h2>
           <div class="table-scroll">
-            <table id="comparison-table">
-              <caption class="visually-hidden">
-                Usable addresses per provider for the entered range
-              </caption>
+            <table id="subnet-table">
+              <caption class="visually-hidden">Every subnet in the current design</caption>
               <thead>
                 <tr>
-                  <th scope="col">Provider</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">CIDR</th>
                   <th scope="col" class="numeric">Total</th>
-                  <th scope="col" class="numeric">Reserved</th>
                   <th scope="col" class="numeric">Usable</th>
-                  <th scope="col">First usable</th>
-                  <th scope="col">Last usable</th>
-                  <th scope="col">Supported</th>
+                  <th scope="col" class="numeric">Reserved</th>
+                  <th scope="col">Range</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
-              <tbody id="comparison-body"></tbody>
+              <tbody id="subnet-body"></tbody>
             </table>
           </div>
+          <p id="overlap-warning" class="banner banner-error" role="alert" hidden></p>
         </section>
-
-        <section class="panel" aria-labelledby="detail-heading">
-          <h2 id="detail-heading">Reserved addresses and provider rules</h2>
-          <div id="provider-cards" class="card-grid"></div>
-        </section>
-      </section>
+      </div>
     </main>
 
     <footer class="site-footer">
       <p>
-        Phase 1 — calculator and multi-cloud comparison. Runs entirely in your browser; no
-        data leaves this page.
+        Phase 2 — calculator, interactive designer and distribution view. Runs entirely in your
+        browser; no data leaves this page.
       </p>
       <p id="verification-footnote" class="help"></p>
     </footer>
